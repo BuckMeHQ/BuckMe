@@ -1,7 +1,18 @@
+use ulid::Ulid;
+use validator::Validate;
+
 use crate::domain::error::{CustomerError, Result};
-use crate::domain::model::Customer;
+use crate::domain::model::{Customer, Email, Nid};
 use crate::domain::ports::CustomerEvents;
-use crate::domain::repository::CustomerRepository;
+use crate::domain::repository::{CustomerRepository, InsertCustomerDto};
+
+#[derive(Debug, Validate)]
+pub struct CreateCustomerDto {
+    #[validate(length(min = 3))]
+    pub name: String,
+    pub nid: Nid,
+    pub email: Email,
+}
 
 pub struct CustomerService<R, E> {
     customers: R,
@@ -27,10 +38,16 @@ impl<R: CustomerRepository, E: CustomerEvents> CustomerService<R, E> {
             .ok_or(CustomerError::NotFound)
     }
 
-    pub async fn create(&self, name: &str) -> Result<Customer> {
-        let customer = Customer::register(name)?;
+    pub async fn create(&self, dto: CreateCustomerDto) -> Result<Customer> {
+        dto.validate()?;
 
-        self.customers.insert(&customer).await?;
+        let customer = self.customers.insert(InsertCustomerDto {
+            id: Ulid::generate(),
+            name: dto.name,
+            nid: dto.nid,
+            email: dto.email,
+        }).await?;
+
         self.events.created(&customer).await?;
         tracing::info!(customer = %customer.id, "customer created");
 

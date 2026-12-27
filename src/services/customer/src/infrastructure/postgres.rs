@@ -3,8 +3,8 @@ use chrono::{DateTime, Utc};
 use sqlx::PgPool;
 
 use crate::domain::error::CustomerError;
-use crate::domain::model::Customer;
-use crate::domain::repository::CustomerRepository;
+use crate::domain::model::{Customer, customer};
+use crate::domain::repository::{CustomerRepository, InsertCustomerDto};
 
 pub async fn migrate(pool: &PgPool) -> Result<()> {
     sqlx::raw_sql(include_str!("../../migrations/0001_init.sql"))
@@ -27,11 +27,12 @@ impl TryFrom<CustomerRow> for Customer {
 
     fn try_from(row: CustomerRow) -> Result<Self, Self::Error> {
         let nid = row.nid.try_into()?;
+        let email = row.email.try_into()?;
 
         Ok(Customer {
             id: row.id,
             name: row.name,
-            email: row.email,
+            email,
             nid,
             created_at: row.created_at,
             updated_at: row.updated_at,
@@ -65,6 +66,7 @@ impl CustomerRepository for PgCustomerRepository {
         .fetch_optional(&self.pool)
         .await
         .map_err(unexpected)?;
+
         row.map(Customer::try_from).transpose()
     }
 
@@ -78,16 +80,17 @@ impl CustomerRepository for PgCustomerRepository {
         .fetch_optional(&self.pool)
         .await
         .map_err(unexpected)?;
+
         row.map(Customer::try_from).transpose()
     }
 
-    async fn insert(&self, customer: &Customer) -> Result<(), CustomerError> {
-        let nid = customer.nid.to_string();
+    async fn insert(&self, dto: InsertCustomerDto) -> Result<(), CustomerError> {
+        let nid = dto.nid.to_string();
         let inserted = sqlx::query!(
-            "INSERT INTO customers (id, name, email, nid) VALUES ($1, $2, $3, $4)",
-            &customer.id,
-            &customer.name,
-            &customer.email,
+            "INSERT INTO customers (id, name, email, nid) VALUES ($1, $2, $3, $4) RETURNING *",
+            &dto.id.to_string(),
+            &dto.name,
+            &dto.email,
             &nid
         )
         .execute(&self.pool)
@@ -96,10 +99,10 @@ impl CustomerRepository for PgCustomerRepository {
         match inserted {
             Ok(_) => Ok(()),
             Err(sqlx::Error::Database(db)) if db.constraint() == Some("customers_email_key") => {
-                Err(CustomerError::EmailTaken)
+                Err(CustomerError::EmailTaken(dto.email))
             }
             Err(sqlx::Error::Database(db)) if db.constraint() == Some("customers_nid_key") => {
-                Err(CustomerError::NidTaken)
+                Err(CustomerError::NidTaken(dto.nid))
             }
             Err(err) => Err(unexpected(err)),
         }
