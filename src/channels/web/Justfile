@@ -1,0 +1,13 @@
+set dotenv-load
+
+default:
+    @just --list
+
+# Formats project code
+fmt:
+    cargo clippy --fix --allow-dirty --allow-staged
+    cargo fmt
+
+# Runs the development server
+run:
+    cargo r

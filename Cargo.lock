@@ -2139,6 +2139,16 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "d5848f5a9e8117cf94f2f90faac24a87ff81600ff8628c1e3deaab572e76bfa1"
 
 [[package]]
+name = "mime_guess"
+version = "2.0.5"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "f7c44f8e672c00fe5308fa235f821cb4198414e1c77935c1ab6948d3fd78550e"
+dependencies = [
+ "mime",
+ "unicase",
+]
+
+[[package]]
 name = "minimal-lexical"
 version = "0.2.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -4070,6 +4080,7 @@ checksum = "14de3c5734f7bb8ffc85ae33baa00e7dafee22978d02ef13e2ce3ad992fb1bc8"
 dependencies = [
  "http",
  "memchr",
+ "mime_guess",
  "percent-encoding",
  "serde",
  "sha2 0.11.3",
@@ -4079,6 +4090,7 @@ dependencies = [
  "topcoat-core",
  "topcoat-router",
  "topcoat-view",
+ "ureq",
 ]
 
 [[package]]
@@ -4879,11 +4891,16 @@ dependencies = [
 name = "web-channel"
 version = "0.1.0"
 dependencies = [
+ "anyhow",
  "axum",
+ "buckme-common",
  "chrono",
+ "clap",
  "rusqlite",
  "tokio",
  "topcoat",
+ "topcoat-asset",
+ "tracing",
  "ulid",
 ]
 
