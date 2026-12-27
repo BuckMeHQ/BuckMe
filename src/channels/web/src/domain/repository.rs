@@ -90,7 +90,7 @@ impl Repository {
         let conn = self.conn.lock().await;
         conn.query_row(
             "SELECT id, name FROM users WHERE name = (:name)",
-            &[(":name", name)],
+            named_params! {":name": name},
             |row| {
                 let id: String = row.get_unwrap(0);
                 let id = Ulid::from_string(&id).unwrap();
@@ -110,11 +110,11 @@ impl Repository {
 
         conn.execute(
             "INSERT INTO accounts (id, user_id, type) VALUES (:id, :user_id, :type)",
-            &[
-                (":id", Some(id.to_string())),
-                (":user_id", Some(dto.user_id.to_string())),
-                (":type", Some(dto.r#type.to_string())),
-            ],
+            named_params! {
+                ":id": id.to_string(),
+                ":user_id": dto.user_id.to_string(),
+                ":type": dto.r#type.to_string(),
+            },
         )
         .map_err(|err| err.to_string())?;
         Ok(self.find_account_by_id(id).await?.unwrap())
@@ -124,7 +124,7 @@ impl Repository {
         let conn = self.conn.lock().await;
         conn.query_row(
             "SELECT id, balance, type FROM accounts WHERE id = (:id)",
-            &[(":id", id.to_string())],
+            named_params! {":id": id.to_string()},
             |row| {
                 let id: String = row.get(0)?;
                 let id = Ulid::from_string(&id).unwrap();
@@ -151,7 +151,7 @@ impl Repository {
             .prepare("SELECT id, balance, type FROM accounts WHERE user_id = (:user_id)")
             .map_err(|err| err.to_string())?;
         let rows = stmt
-            .query_map(&[(":user_id", user_id.to_string())], |row| {
+            .query_map(named_params! {":user_id": user_id.to_string()}, |row| {
                 let id: String = row.get(0)?;
                 let id = Ulid::from_string(&id).unwrap();
                 let balance: f64 = row.get(1)?;
@@ -181,7 +181,7 @@ impl Repository {
             )
             .map_err(|err| err.to_string())?;
         let rows = stmt
-            .query_map(&[(":id", account_id.to_string())], |row| {
+            .query_map(named_params! {":id": account_id.to_string()}, |row| {
                 let id: String = row.get(0)?;
                 let id = Ulid::from_string(&id).unwrap();
                 let balance: f64 = row.get(1)?;
