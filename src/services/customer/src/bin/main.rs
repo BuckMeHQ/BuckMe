@@ -4,13 +4,11 @@
 // mod interface;
 
 use std::net::SocketAddr;
-use std::sync::Arc;
 
 use anyhow::Result;
 use clap::Parser;
-use sqlx::postgres::PgPoolOptions;
 
-use buckme_common::{env_or, env_required, init_tracing, retry, shutdown_signal};
+use buckme_common::init_tracing;
 //
 // use crate::application::customers::CustomerService;
 // use crate::infrastructure::event_publisher::AmqpCustomerEvents;
@@ -30,7 +28,7 @@ struct Config {
 #[tokio::main]
 async fn main() -> Result<()> {
     let _tracing = init_tracing("customer-service");
-    let config = Config::parse();
+    let _config = Config::parse();
     // let pool = retry("postgres", 30, || {
     //     PgPoolOptions::new()
     //         .max_connections(5)

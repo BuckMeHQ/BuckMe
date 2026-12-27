@@ -25,6 +25,8 @@ pub enum CustomerError {
     EmailTaken(Email),
     #[error("The NID {0} is already taken")]
     NidTaken(Nid),
+    #[error("An error ocurred during the database connection")]
+    DatabaseError(#[from] sqlx::Error),
     #[error("Unexpected error ocurred. {0}")]
     Unexpected(anyhow::Error),
 }

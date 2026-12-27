@@ -1,5 +1,5 @@
 CREATE TABLE IF NOT EXISTS customers (
-    id         TEXT        NOT NULL PRIMARY KEY,
+    id         VARCHAR(26) COLLATE "C" PRIMARY KEY,
     name       TEXT        NOT NULL,
     email      TEXT        NOT NULL UNIQUE,
     nid        TEXT        NOT NULL UNIQUE,

@@ -24,7 +24,7 @@ impl<R: CustomerRepository, E: CustomerEvents> CustomerService<R, E> {
         Self { customers, events }
     }
 
-    pub async fn get(&self, id: &str) -> Result<Customer> {
+    pub async fn get(&self, id: Ulid) -> Result<Customer> {
         self.customers
             .find_by_id(id)
             .await?

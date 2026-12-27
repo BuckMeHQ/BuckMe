@@ -16,7 +16,7 @@ pub struct InsertCustomerDto {
 
 #[async_trait]
 pub trait CustomerRepository {
-    async fn find_by_id(&self, id: &str) -> Result<Option<Customer>>;
+    async fn find_by_id(&self, id: Ulid) -> Result<Option<Customer>>;
     async fn find_by_name(&self, name: &str) -> Result<Option<Customer>>;
     async fn insert(&self, dto: InsertCustomerDto) -> Result<Customer>;
 }
