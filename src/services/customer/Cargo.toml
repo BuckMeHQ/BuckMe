@@ -24,7 +24,10 @@ thiserror = { workspace = true }
 tokio = { workspace = true }
 tonic = { workspace = true }
 tracing = { workspace = true }
-ulid = { workspace = true }
+ulid = { workspace = true, features = ["serde"] }
 validator = { workspace = true, features = ["derive"] }
 
 buckme-common = { workspace = true }
+buckme-contracts = { workspace = true }
+buckme-messaging = { workspace = true }
+buckme-proto = { workspace = true }

@@ -1,0 +1,9 @@
+[package]
+name = "buckme-contracts"
+version.workspace = true
+edition.workspace = true
+
+[dependencies]
+chrono = { workspace = true, features = ["serde"] }
+serde = { workspace = true }
+ulid = { workspace = true, features = ["serde"] }

@@ -1,0 +1,13 @@
+[package]
+name = "buckme-messaging"
+version.workspace = true
+edition.workspace = true
+
+[dependencies]
+anyhow = { workspace = true }
+lapin = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+
+buckme-common = { workspace = true }
+buckme-contracts = { workspace = true }
