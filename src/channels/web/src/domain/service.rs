@@ -30,6 +30,7 @@ impl Service {
         self.repo.find_account_by_id(id).await
     }
 
+    #[allow(dead_code)]
     pub async fn get_siblings_accounts(&self, account_id: Ulid) -> Result<Vec<Account>, String> {
         self.repo.find_siblings_accounts(account_id).await
     }
@@ -69,6 +70,7 @@ impl Service {
         ))
     }
 
+    #[allow(dead_code)]
     pub async fn deposit(&self, account_id: Ulid, amount: f64) -> Result<(), String> {
 
         if amount <= 0.50 {
@@ -78,7 +80,7 @@ impl Service {
         if self.get_account_by_id(account_id).await?.is_none() {
             return Err(String::from("The account doesn't exist"));
         };
-        
+
         self.repo.deposit_into_account(account_id, amount).await
     }
 }

@@ -15,7 +15,7 @@ use crate::domain::service::Service;
 async fn home(cx: &Cx) -> Result<impl View> {
     let service = context::<Arc<Service>>(cx);
     let user = service.login("Jason Duval").await.unwrap().unwrap();
-    let id = user.id.to_string();
+    let _id = user.id.to_string();
 
     // let account_id = Ulid::from_string("01M9KD2NVPCGEP4140ZS9F74S4").unwrap();
     // let account = service.get_account_by_id(account_id).unwrap().unwrap();
