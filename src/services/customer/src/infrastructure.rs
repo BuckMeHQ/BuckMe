@@ -1,2 +1,2 @@
-pub mod rabbitmq;
 pub mod postgres;
+pub mod rabbitmq;

@@ -31,3 +31,9 @@ buckme-common = { workspace = true }
 buckme-contracts = { workspace = true }
 buckme-messaging = { workspace = true }
 buckme-proto = { workspace = true }
+
+[dev-dependencies]
+http-body-util = "0.1"
+sqlx = { workspace = true, features = ["migrate"] }
+tokio-stream = { version = "0.1", features = ["net"] }
+tower = { version = "0.5", features = ["util"] }

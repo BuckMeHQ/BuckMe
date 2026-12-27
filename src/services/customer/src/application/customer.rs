@@ -41,12 +41,15 @@ impl<R: CustomerRepository, E: CustomerEvents> CustomerService<R, E> {
     pub async fn create(&self, dto: CreateCustomerDto) -> Result<Customer> {
         dto.validate()?;
 
-        let customer = self.customers.insert(InsertCustomerDto {
-            id: Ulid::generate(),
-            name: dto.name,
-            nid: dto.nid,
-            email: dto.email,
-        }).await?;
+        let customer = self
+            .customers
+            .insert(InsertCustomerDto {
+                id: Ulid::generate(),
+                name: dto.name,
+                nid: dto.nid,
+                email: dto.email,
+            })
+            .await?;
 
         self.events.created(&customer).await?;
         tracing::info!(customer = %customer.id, "customer created");
