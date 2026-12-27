@@ -38,7 +38,7 @@ impl TryFrom<String> for Email {
                     && label.chars().all(|c| c.is_ascii_alphanumeric() || c == '-')
             });
 
-        if value.len() > 254 || local_ok || domain_ok {
+        if value.len() > 254 || !local_ok || !domain_ok {
             return Err(CustomerError::InvalidEmail(value));
         }
 
