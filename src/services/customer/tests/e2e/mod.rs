@@ -1,0 +1,8 @@
+mod event_customer_created;
+mod grpc_get_customer;
+mod grpc_get_customer_not_found;
+mod http_create_customer;
+mod http_create_customer_duplicate_email;
+mod http_find_customer_by_id;
+mod http_find_customer_not_found;
+mod http_search_customer_by_name;

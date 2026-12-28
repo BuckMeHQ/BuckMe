@@ -1,0 +1,57 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CARGO_TERM_COLOR: always
+  SQLX_OFFLINE: "true"
+
+jobs:
+  test:
+    name: test (${{ matrix.package }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        package:
+          # One entry per crate under src/channels/* and src/services/*.
+          - web-channel
+          - customer-service
+    services:
+      # Needed by the customer service's `#[sqlx::test]` e2e tests; each test
+      # creates its own throw-away database.
+      postgres:
+        image: postgres:18-alpine
+        env:
+          POSTGRES_USER: buckme
+          POSTGRES_PASSWORD: buckme
+          POSTGRES_DB: buckme-customers-db
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U buckme"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      DATABASE_URL: postgres://buckme:buckme@localhost:5432/buckme-customers-db
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - uses: Swatinem/rust-cache@v2
+
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: cargo-nextest
+
+      - name: Test
+        run: cargo nextest run -p ${{ matrix.package }} --no-tests=pass
