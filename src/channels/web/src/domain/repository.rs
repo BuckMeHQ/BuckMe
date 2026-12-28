@@ -56,8 +56,8 @@ pub struct Repository {
 }
 
 impl Repository {
-    pub async fn new() -> Result<Self, String> {
-        let conn = Self::create_connection()?;
+    pub async fn new(path: impl AsRef<std::path::Path>) -> Result<Self, String> {
+        let conn = Connection::open(path).map_err(|err| err.to_string())?;
         let conn = Arc::new(Mutex::new(conn));
         let repo = Self { conn };
         repo.run_migrations().await?;
@@ -73,12 +73,6 @@ impl Repository {
         Ok(repo)
     }
 
-    fn create_connection() -> Result<Connection, String> {
-        let path = "./buckme.sqlite3";
-        let conn = Connection::open(path).map_err(|err| err.to_string())?;
-        Ok(conn)
-    }
-
     async fn run_migrations(&self) -> Result<(), String> {
         let query = include_str!("../../../../../sql/migrations.sql");
         let conn = self.conn.lock().await;
@@ -90,7 +84,7 @@ impl Repository {
         let conn = self.conn.lock().await;
         conn.query_row(
             "SELECT id, name FROM users WHERE name = (:name)",
-            &[(":name", name)],
+            named_params! {":name": name},
             |row| {
                 let id: String = row.get_unwrap(0);
                 let id = Ulid::from_string(&id).unwrap();
@@ -110,11 +104,11 @@ impl Repository {
 
         conn.execute(
             "INSERT INTO accounts (id, user_id, type) VALUES (:id, :user_id, :type)",
-            &[
-                (":id", Some(id.to_string())),
-                (":user_id", Some(dto.user_id.to_string())),
-                (":type", Some(dto.r#type.to_string())),
-            ],
+            named_params! {
+                ":id": id.to_string(),
+                ":user_id": dto.user_id.to_string(),
+                ":type": dto.r#type.to_string(),
+            },
         )
         .map_err(|err| err.to_string())?;
         Ok(self.find_account_by_id(id).await?.unwrap())
@@ -124,7 +118,7 @@ impl Repository {
         let conn = self.conn.lock().await;
         conn.query_row(
             "SELECT id, balance, type FROM accounts WHERE id = (:id)",
-            &[(":id", id.to_string())],
+            named_params! {":id": id.to_string()},
             |row| {
                 let id: String = row.get(0)?;
                 let id = Ulid::from_string(&id).unwrap();
@@ -151,7 +145,7 @@ impl Repository {
             .prepare("SELECT id, balance, type FROM accounts WHERE user_id = (:user_id)")
             .map_err(|err| err.to_string())?;
         let rows = stmt
-            .query_map(&[(":user_id", user_id.to_string())], |row| {
+            .query_map(named_params! {":user_id": user_id.to_string()}, |row| {
                 let id: String = row.get(0)?;
                 let id = Ulid::from_string(&id).unwrap();
                 let balance: f64 = row.get(1)?;
@@ -181,7 +175,7 @@ impl Repository {
             )
             .map_err(|err| err.to_string())?;
         let rows = stmt
-            .query_map(&[(":id", account_id.to_string())], |row| {
+            .query_map(named_params! {":id": account_id.to_string()}, |row| {
                 let id: String = row.get(0)?;
                 let id = Ulid::from_string(&id).unwrap();
                 let balance: f64 = row.get(1)?;

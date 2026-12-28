@@ -17,6 +17,7 @@ down:
 # Formats project code
 fmt:
     cargo clippy --fix --allow-dirty --allow-staged
+    cargo fmt
 
 # Runs the development server
 run:
