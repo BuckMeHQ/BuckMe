@@ -1,3 +1,5 @@
+set dotenv-load
+
 default:
     @just --list
 
@@ -17,6 +19,6 @@ dkc:
 fmt:
     cargo clippy --fix --allow-dirty --allow-staged
 
-# Run every test (needs Rust 1.99).
+# Run every test
 test:
     cargo nextest run --workspace

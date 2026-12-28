@@ -1,0 +1,30 @@
+syntax = "proto3";
+
+package customer.v1;
+
+import "google/protobuf/timestamp.proto";
+
+service CustomerService {
+  rpc GetCustomer(GetCustomerRequest) returns (GetCustomerResponse);
+}
+
+message GetCustomerRequest {
+  oneof lookup {
+    string id = 1;
+    string nid = 2;
+    string email = 3;
+  }
+}
+
+message GetCustomerResponse {
+  Customer customer = 1;
+}
+
+message Customer {
+  string id = 1;
+  string name = 2;
+  string email = 3;
+  string nid = 4;
+  google.protobuf.Timestamp created_at = 5;
+  google.protobuf.Timestamp updated_at = 6;
+}
