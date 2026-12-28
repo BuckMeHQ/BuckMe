@@ -6,6 +6,7 @@ use std::{
 use chrono::{DateTime, Utc};
 use ulid::Ulid;
 
+#[allow(dead_code)]
 #[derive(Clone, Debug)]
 pub struct User {
     pub id: Ulid,
@@ -18,6 +19,7 @@ pub enum Account {
     Checking { id: Ulid, balance: f64 },
 }
 
+#[allow(dead_code)]
 #[derive(Clone, Debug)]
 pub struct Transaction {
     id: Ulid,

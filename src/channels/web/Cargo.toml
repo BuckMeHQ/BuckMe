@@ -1,0 +1,15 @@
+[package]
+name = "web-channel"
+version.workspace = true
+edition.workspace = true
+
+[dependencies]
+axum = { workspace = true }
+chrono = { workspace = true }
+rusqlite = { workspace = true, features = ["bundled", "chrono"] }
+tokio = { workspace = true, features = ["full"] }
+topcoat = { workspace = true, features = ["router", "tailwind", "tower"] }
+ulid = { workspace = true }
+
+[build-dependencies]
+topcoat = { workspace = true, default-features = false, features = ["tailwind"] }

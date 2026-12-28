@@ -1,15 +1,15 @@
-[package]
-name = "buckme"
+[workspace]
+resolver = "3"
+members = ["src/channels/*"]
+
+[workspace.package]
 version = "0.1.0"
 edition = "2024"
 
-[dependencies]
-axum = "0.8.9"
-chrono = "0.4.46"
-rusqlite = { version = "0.44.0", features = ["bundled", "chrono"] }
-tokio = { version = "1.54.1", features = ["full"] }
-topcoat = { version = "0.12.1", features = ["router", "tailwind", "tower"] }
-ulid = "3.0.0"
-
-[build-dependencies]
-topcoat = { version = "0.12.1", default-features = false, features = ["tailwind"] }
+[workspace.dependencies]
+axum = "0.8"
+chrono = "0.4"
+rusqlite = "0.44"
+tokio = "1.54"
+topcoat = "0.12"
+ulid = "3"

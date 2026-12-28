@@ -33,9 +33,7 @@ impl Store {
     }
 
     pub fn get_account_balance(&self, acc_id: i32) -> Option<f64> {
-        let Some(acc_balance) = self.accounts.get(&acc_id) else {
-            return None;
-        };
+        let acc_balance = self.accounts.get(&acc_id)?;
         Some(*acc_balance)
     }
 
@@ -54,6 +52,6 @@ impl Store {
             self.save()?;
             return Ok(());
         }
-        return Err(String::from("The account already exists"));
+        Err(String::from("The account already exists"))
     }
 }

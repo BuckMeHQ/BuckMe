@@ -14,7 +14,7 @@ path_param!(pub id: Ulid else bad_request);
 
 #[page("/accounts/{id}/buck-yourself")]
 pub async fn buck_yourself(cx: &Cx) -> Result<impl View> {
-    let service = context::<Arc<Service>>(cx);
+    let _service = context::<Arc<Service>>(cx);
     let id = *id(cx)?;
 
     Ok(view! {

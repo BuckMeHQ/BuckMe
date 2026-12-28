@@ -64,6 +64,7 @@ impl Repository {
         Ok(repo)
     }
 
+    #[allow(dead_code)]
     pub async fn new_in_memory() -> Result<Self, String> {
         let conn = Connection::open_in_memory().map_err(|err| err.to_string())?;
         let conn = Arc::new(Mutex::new(conn));
@@ -79,7 +80,7 @@ impl Repository {
     }
 
     async fn run_migrations(&self) -> Result<(), String> {
-        let query = include_str!("../../sql/migrations.sql");
+        let query = include_str!("../../../../../sql/migrations.sql");
         let conn = self.conn.lock().await;
         conn.execute_batch(query).map_err(|err| err.to_string())?;
         Ok(())
@@ -102,6 +103,7 @@ impl Repository {
         .map_err(|err| err.to_string())
     }
 
+    #[allow(dead_code)]
     pub async fn create_account(&self, dto: InsertAccountDto) -> Result<Account, String> {
         let conn = self.conn.lock().await;
         let id = Ulid::generate();
