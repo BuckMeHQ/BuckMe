@@ -1,0 +1,20 @@
+[package]
+name = "account-service"
+version.workspace = true
+edition.workspace = true
+
+[[bin]]
+name = "account-service"
+path = "src/bin/main.rs"
+
+[lib]
+name = "buckme_account"
+path = "src/lib.rs"
+
+[dependencies]
+async-trait = { workspace = true }
+rust_decimal = { workspace = true }
+thiserror = { workspace = true }
+ulid = { workspace = true }
+
+buckme-contracts = { workspace = true }
