@@ -6,6 +6,8 @@ pub type Result<T> = std::result::Result<T, AccountError>;
 
 #[derive(Debug, Error)]
 pub enum AccountError {
+    #[error("Account not found")]
+    NotFound,
     #[error("The `AccountKind` {0} is not valid")]
     InvalidAccountKind(String),
     #[error("The amount: {0} is too low for deposit")]
