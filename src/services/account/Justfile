@@ -1,0 +1,38 @@
+set dotenv-load
+
+default:
+    @just --list
+
+# Setup database
+db-setup:
+    docker compose up -d --wait postgres
+    sqlx database create
+    sqlx migrate run --source ./migrations
+    cargo sqlx prepare --workspace
+
+# Stop and remove containers (data is kept)
+down:
+    docker compose down
+
+# Formats project code
+fmt:
+    cargo clippy --fix --allow-dirty --allow-staged
+    cargo fmt
+
+# Runs the development server
+run:
+    cargo r
+
+# DELETES all database and RabbitMQ data, then starts fresh
+[confirm("This deletes all local data. Continue? [y/n]")]
+reset:
+    docker compose down -v
+    docker compose up -d --wait
+
+# Run every test
+test:
+    cargo nextest run
+
+# Start all services and wait until healthy
+up:
+    docker compose up -d --wait

@@ -2,4 +2,5 @@
 //! that the gateway returns to the web channel.
 
 pub mod api;
+pub mod constants;
 pub mod events;
